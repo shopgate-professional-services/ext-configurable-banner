@@ -4,8 +4,9 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [2.0.0-beta.1] 2026-11-25
+## [2.0.0-beta.2] 2026-12-09
 ### Changed
+- When the app reports a top bar region (for example, with the status bar in a column at the side), the first banner with position `topmost` fills the area above the header and reaches the side edges of the screen, while its content keeps clear of the side safe areas. This needs a PWA whose theme provides `theme.layout.topBar`. With older PWAs the banner color covers the same area as before; only the banner content keeps clear of the side safe areas.
 - **Breaking:** requires PWA 7.35.0 or later for `useViewScroll` (`peerDependencies`: `@shopgate/engage` `>=7.35.0-beta.4`, so the 7.35.0 betas work too).
 - New option `fillStatusBar` for the first banner with position `topmost` (off by default): a text banner or wrapped image with a plain background color (`cssBackground` or a background color in `wrapperStyles`) reaches into the status bar area, so the status bar takes the color of the banner. The banner color also fills side margins and rounded corners of that banner. Banners without the option, without a background color or with a background image or gradient anywhere, image only banners, sliders and product sliders start below the status bar.
 - Frontend tooling updated to the PWA 7.33.2 setup (ESLint 8, `@shopgate/eslint-config` 7.33, tracked lockfile, no own Babel config). No runtime change.
