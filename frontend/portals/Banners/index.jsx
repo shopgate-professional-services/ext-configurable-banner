@@ -20,8 +20,15 @@ import {
   TOP_BACKGROUND_PROP,
 } from './style';
 
-const useStyles = makeStyles()({
-  topmostContainer: {
+const useStyles = makeStyles()(theme => ({
+  // Takes back the app bar's top and side insets, so the first banner reaches the screen edges.
+  // PWAs with theme.layout.topBar pad the AppBar section with the top bar inset and the side safe
+  // areas; older PWAs only pad the top with the safe area, so the banner keeps that behavior there.
+  topmostContainer: theme.layout?.topBar ? {
+    marginTop: `calc(-1 * ${theme.layout.topBar.insetTop})`,
+    marginLeft: `calc(-1 * ${theme.layout.safeArea.left})`,
+    marginRight: `calc(-1 * ${theme.layout.safeArea.right})`,
+  } : {
     marginTop: 'calc(-1 * var(--safe-area-inset-top, 0px))',
   },
   topContainer: {
@@ -32,7 +39,7 @@ const useStyles = makeStyles()({
       backgroundRepeat: 'no-repeat',
     },
   },
-});
+}));
 
 /**
  * Keeps the largest height the floating search bar had while the page was visible. The PWA sets

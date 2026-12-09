@@ -11,7 +11,7 @@ const textWrapperStyle = {
   letterSpacing: '-0.01em',
 };
 
-const useStyles = makeStyles()({
+const useStyles = makeStyles()(theme => ({
   h3: {
     fontSize: 13,
     lineHeight: '16px',
@@ -21,10 +21,11 @@ const useStyles = makeStyles()({
     lineHeight: '29px',
     marginTop: 0,
   },
+  // As tall as the top inset the Banners container takes back from the app bar.
   statusBarSpacer: {
-    height: 'var(--safe-area-inset-top, 0px)',
+    height: theme.layout?.topBar ? theme.layout.topBar.insetTop : 'var(--safe-area-inset-top, 0px)',
   },
-});
+}));
 
 /**
  * @param {Object} wrapperStyles wrapperStyles
@@ -95,7 +96,8 @@ const buildSlideContent = (wrapperStyles, contentConfig, link, classes, belowSta
     return content;
   }
 
-  // The spacer sits above the content, so the layout of the banner itself stays untouched.
+  // The spacer sits above the content, so the layout of the banner itself stays untouched. The
+  // color reaches every screen edge, while the content keeps clear of the side insets.
   return (
     <div
       className={css({
@@ -103,6 +105,8 @@ const buildSlideContent = (wrapperStyles, contentConfig, link, classes, belowSta
           content: contentConfig,
           wrapperStyles,
         }),
+        paddingLeft: 'var(--safe-area-inset-left, 0px)',
+        paddingRight: 'var(--safe-area-inset-right, 0px)',
       })}
     >
       <div className={classes.statusBarSpacer} data-configurable-banner-status-bar-spacer />
