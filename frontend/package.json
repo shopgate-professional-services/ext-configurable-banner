@@ -7,7 +7,7 @@
     "lint": "eslint --ignore-path ../.gitignore --ext .js,.jsx ."
   },
   "devDependencies": {
-    "@shopgate/engage": "7.35.0-beta.4",
+    "@shopgate/engage": "^7.35.0",
     "@shopgate/eslint-config": "^7.33.2",
     "@shopgate/pwa-unit-test": "^7.33.2",
     "eslint": "^8.57.1",
@@ -18,6 +18,6 @@
     "reselect": "^4.1.8"
   },
   "peerDependencies": {
-    "@shopgate/engage": ">=7.35.0-beta.4"
+    "@shopgate/engage": ">=7.35.0"
   }
 }

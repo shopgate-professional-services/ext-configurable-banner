@@ -101,9 +101,8 @@ Do not copy Knowledge Base content into this file. Keep AGENTS.md focused on thi
   things; import the settings with the `.json` extension.
 - `@shopgate/engage` and the other aliased packages are provided by the PWA theme at runtime;
   the versions in `frontend/package.json` only serve lint and the editor.
-- Minimum PWA version: 7.35.0, for `useViewScroll` of `@shopgate/engage/core/hooks`. Until
-  7.35.0 is published, `peerDependencies` allows `>=7.35.0-beta.4` and `devDependencies` pins
-  `7.35.0-beta.4`. Then they move to `>=7.35.0` and `^7.35.0` (see
+- Minimum PWA version: 7.35.0, for `useViewScroll` of `@shopgate/engage/core/hooks`
+  (`peerDependencies` `>=7.35.0`, `devDependencies` `^7.35.0`, see
   `docs/extension-housekeeping.md` of the PWA).
 - The first `topmost` banner reaches into the status bar area only with `fillStatusBar` and under
   the conditions in `frontend/portals/Banners/index.jsx` (`reachesStatusBar`). The status bar icon
