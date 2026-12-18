@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [2.0.0-beta.2] 2026-12-09
+## [2.0.0-beta.3] 2026-12-18
 ### Changed
 - When the app reports a top bar region (for example, with the status bar in a column at the side), the first banner with position `topmost` fills the area above the header and reaches the side edges of the screen, while its content keeps clear of the side safe areas. This needs a PWA whose theme provides `theme.layout.topBar`. With older PWAs the banner color covers the same area as before; only the banner content keeps clear of the side safe areas.
 - **Breaking:** requires PWA 7.35.0 or later for `useViewScroll` (`peerDependencies`: `@shopgate/engage` `>=7.35.0`).
@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Position `top`: on pages with the floating header of PWA 7.34 the banners start below the header and the search bar. When the first banner has a plain background color, that color fills the space behind the header. The space for the search bar stays while the bar hides on scroll, so the content does not move.
 ### Fixed
 - The height of a banner with `hideOnScroll` is measured again when the banner resizes or renders later. Each of several banners with `hideOnScroll` frees its own height, so banners of different heights hide without leaving a gap.
-- A banner with `hideOnScroll` hides and shows reliably at any scroll speed. It follows the scroll position of the view once per frame with `useViewScroll` of the PWA, the same way the header and the search bar do (hidden past the scroll offset of the theme, 100 px by default), instead of the throttled scroll events of `ScrollHeader`, which missed fast scrolling to the bottom and the last scroll event at the top.
+- A banner with `hideOnScroll` hides and shows reliably at any scroll speed. It follows the scroll position of the view once per frame with `useViewScroll` of the PWA, the same way the header and the search bar do (hidden past the scroll offset of the theme, 100 px by default, taller banners once their own height is scrolled), instead of the throttled scroll events of `ScrollHeader`, which missed fast scrolling to the bottom and the last scroll event at the top.
 - A banner with `hideOnScroll` no longer makes the page jump on iOS when it hides or shows. The page content keeps the space of the banner at its top and lies under the banner, so the scroll area of the page stays in place while the banner slides away. The header slides up with a transform instead of changing its height, so it moves smoothly, the same way the search bar of PWA 7.34 hides. Scrolling up, the banner is back before the page reaches the top, so it does not appear while iOS bounces there.
 - `wrapperStyles` always win over the default styles of text banners.
 
