@@ -4,11 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [2.0.0-beta.3] 2026-12-18
+## [2.0.0] 2026-12-18
 ### Changed
-- When the app reports a top bar region (for example, with the status bar in a column at the side), the first banner with position `topmost` fills the area above the header and reaches the side edges of the screen, while its content keeps clear of the side safe areas. This needs a PWA whose theme provides `theme.layout.topBar`. With older PWAs the banner color covers the same area as before; only the banner content keeps clear of the side safe areas.
 - **Breaking:** requires PWA 7.35.0 or later for `useViewScroll` (`peerDependencies`: `@shopgate/engage` `>=7.35.0`).
 - New option `fillStatusBar` for the first banner with position `topmost` (off by default): a text banner or wrapped image with a plain background color (`cssBackground` or a background color in `wrapperStyles`) reaches into the status bar area, so the status bar takes the color of the banner. The banner color also fills side margins and rounded corners of that banner. Banners without the option, without a background color or with a background image or gradient anywhere, image only banners, sliders and product sliders start below the status bar.
+- With `fillStatusBar`, when the app reports a top bar region (for example, with the status bar in a column at the side), the banner fills the area above the header and reaches the side edges of the screen, while its content keeps clear of the side safe areas. This needs a PWA whose theme provides `theme.layout.topBar`. Without it, the banner fills the status bar area at the top of the screen.
 - Frontend tooling updated to the PWA 7.33.2 setup (ESLint 8, `@shopgate/eslint-config` 7.33, tracked lockfile, no own Babel config). No runtime change.
 - Styles use `makeStyles`, `css` and `injectGlobal` from `@shopgate/engage/styles` instead of glamor. `wrapperStyles` keep the same format.
 - Position `top`: on pages with the floating header of PWA 7.34 the banners start below the header and the search bar. When the first banner has a plain background color, that color fills the space behind the header. The space for the search bar stays while the bar hides on scroll, so the content does not move.
