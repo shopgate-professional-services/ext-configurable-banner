@@ -2,10 +2,9 @@ import { injectGlobal } from '@shopgate/engage/styles';
 
 // Height of the topmost banners with hideOnScroll, the content reserves it at its top. It is set
 // in two places: on html for the visible route (content margin and header shift), and on the
-// scroll container of the banners' own view for its ::before. The latter goes one frame after the
-// banners turn inactive and stays when the view unmounts: leaving a route empties its banners
-// before the view saves its scroll position on unmount, and removing the space before that makes
-// scroll anchoring (Android) shift the saved position.
+// scroll container of the banners' own view for its ::before. The latter stays while the view is
+// hidden: the app bar unmounts its banners then, and removing the space and adding it again makes
+// scroll anchoring (Android) shift the scroll position of the view.
 export const RESERVED_SPACE_PROP = '--configurable-banner-reserved-space';
 // Duration of the header shift, 0s while the height of the banners changes.
 export const HEADER_SHIFT_DURATION_PROP = '--configurable-banner-header-shift-duration';

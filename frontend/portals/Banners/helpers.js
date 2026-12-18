@@ -47,3 +47,26 @@ export const hasPlainBackgroundColor = ({ content = {}, wrapperStyles = {} } = {
   const backgrounds = [cssBackground, background, backgroundColor].filter(Boolean);
   return backgrounds.length > 0 && backgrounds.every(isPlainColor);
 };
+
+/**
+ * Turns numbers without a unit that are configured as text into real numbers, e.g.
+ * `"margin": "10"`. The styles of engage only add `px` to numbers and the browser ignores
+ * lengths without a unit.
+ * @param {Object|Array|string|number|null} styles The styles of the banner wrapper.
+ * @returns {Object|Array|string|number|null}
+ */
+export const normalizeStyles = (styles) => {
+  if (typeof styles === 'string') {
+    return /^\s*-?(\d+\.?\d*|\.\d+)\s*$/.test(styles) ? Number(styles) : styles;
+  }
+
+  // Lists hold fallback values, which emotion only recognizes as text.
+  if (Array.isArray(styles) || !styles || typeof styles !== 'object') {
+    return styles;
+  }
+
+  return Object.fromEntries(Object.entries(styles).map(([key, value]) => (
+    // Text content and custom properties are no lengths.
+    [key, key === 'content' || key.startsWith('--') ? value : normalizeStyles(value)]
+  )));
+};

@@ -1,13 +1,12 @@
 import { connect } from 'react-redux';
-import { getBannersForCurrentPage } from './selectors';
+import { getConfig } from '../../config/selectors';
 
 /**
  * @param {Object} state state
- * @param {Object} props props
  * @returns {Object}
  */
-const mapStateToProps = (state, props) => ({
-  banners: getBannersForCurrentPage(state, props),
+const mapStateToProps = state => ({
+  config: getConfig(state),
 });
 
 export default connect(mapStateToProps);

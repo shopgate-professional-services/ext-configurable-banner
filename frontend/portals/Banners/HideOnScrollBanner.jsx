@@ -2,13 +2,17 @@ import React, { useState, useLayoutEffect, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { makeStyles } from '@shopgate/engage/styles';
 import Banner from './Banner';
+import { HEADER_SHIFT_DURATION_PROP } from './style';
 
 const useStyles = makeStyles()({
   overflowWrapper: {
     overflow: 'hidden',
   },
   hideOnScroll: {
-    transition: 'transform 0.2s ease',
+    // Keeps the margins of the banner inside, so they count for the measured height.
+    display: 'flow-root',
+    // Moves together with the header, so the banner is in place at once when a view comes back.
+    transition: `transform var(${HEADER_SHIFT_DURATION_PROP}, 0s) ease`,
     transform: 'translateY(0%)',
   },
   scrolledOut: {

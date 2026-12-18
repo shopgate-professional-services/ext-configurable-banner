@@ -4,7 +4,7 @@ import { useTheme } from '@shopgate/engage/core';
 import { Swiper, Link } from '@shopgate/engage/components';
 import { css, makeStyles } from '@shopgate/engage/styles';
 import connect from './connector';
-import { getBannerBackground } from '../helpers';
+import { getBannerBackground, normalizeStyles } from '../helpers';
 
 const textWrapperStyle = {
   padding: '20px 30px 10px',
@@ -36,6 +36,7 @@ const useStyles = makeStyles()(theme => ({
  * @returns {JSX.Element}
  */
 const buildSlideContent = (wrapperStyles, contentConfig, link, classes, belowStatusBar = false) => {
+  const styles = normalizeStyles(wrapperStyles);
   let content = null;
   const {
     imageOnlyUrl,
@@ -48,11 +49,11 @@ const buildSlideContent = (wrapperStyles, contentConfig, link, classes, belowSta
   } = contentConfig;
 
   if (imageOnlyUrl) {
-    content = (<img src={imageOnlyUrl} className={css(wrapperStyles)} alt={altText || ''} />);
+    content = (<img src={imageOnlyUrl} className={css(styles)} alt={altText || ''} />);
   } else if (imageWrappedUrl) {
     content = (
       <div className={css(
-        wrapperStyles,
+        styles,
         { ...cssBackground ? { backgroundColor: cssBackground } : {} }
       )}
       >
@@ -68,7 +69,7 @@ const buildSlideContent = (wrapperStyles, contentConfig, link, classes, belowSta
             background: cssBackground,
             color: textColor,
           },
-          wrapperStyles
+          styles
         )}
       >
         {/* The headlines may contain markup that the merchant configured. */}
@@ -143,7 +144,10 @@ const Banner = ({
   // Show ProductSlider as Banner
   if (productSliderIds && productSliderIds.length) {
     return (
-      <ProductSlider className={css(wrapperStyles)} productIds={productSliderIds} />
+      <ProductSlider
+        className={css(normalizeStyles(wrapperStyles))}
+        productIds={productSliderIds}
+      />
     );
   }
   // Show slider as banner

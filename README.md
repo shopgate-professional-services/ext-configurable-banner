@@ -32,8 +32,9 @@ Examples: `/category/:categoryId`, `/item/:productId`, `/category`, `/`, `/cart`
 
 - `hideOnScroll (boolean)` (optional): If true, the banner hides once the page is scrolled down
 past the scroll offset of the theme (100 px by default) and shows again when the page is scrolled
-back above it. The page content keeps the
-space of the banner at its top, so it doesn't move when the banner hides or shows.
+back above it. Below a fixed header, banners that are taller than this offset (together with the
+search bar) hide once their own height is scrolled. The page content keeps the space of the banner
+at its top, so it doesn't move when the banner hides or shows.
 Default is `false`. Only works if `position` is `topmost`.
 
 - `fillStatusBar (boolean)` (optional): If true, the banner reaches into the status bar area, so the

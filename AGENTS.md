@@ -61,11 +61,15 @@ Running the extension in the app or browser goes through the Shopgate Developer 
   `extension/getConfig.js`, which caches the endpoint response in extension storage for
   `configTTL` seconds.
 - The reducer (`frontend/config/reducers.js`) is persisted via `persistedReducers`.
-- Banner selection by route, position and IDs: `frontend/portals/Banners/selectors.js`. Route
-  params are hex-decoded with `hex2bin`, except for CMS page routes (`PAGE_PATTERN`).
-- `hideOnScroll` logic: `useViewScroll` from `@shopgate/engage/core/hooks` in
-  `frontend/portals/Banners/index.jsx` (scroll position of the view once per frame, scroll
-  offset of the theme).
+- Banner selection by route, position and IDs: `frontend/portals/Banners/getBannersForRoute.js`.
+  It gets the route the component renders in (`useRoute`), not the current route of the router:
+  that one changes before the old view is hidden, and cached views (category, search) stay mounted.
+  Route params are hex-decoded with `hex2bin`, except for CMS page routes (`PAGE_PATTERN`).
+- `hideOnScroll` logic: `frontend/portals/Banners/useBannersHidden.js` (`useViewScroll` from
+  `@shopgate/engage/core/hooks` for the scroll offset of the theme, plus a check that the reserved
+  space of taller banners is scrolled out of view).
+- `wrapperStyles` go through `normalizeStyles` (`helpers.js`) before `css(...)`: it keeps numbers
+  configured as text (`"margin": "10"`) working as `px`.
 
 ## Internal Knowledge Base
 

@@ -1,14 +1,15 @@
 import React, {
-  useState, useLayoutEffect, useCallback, useRef, useContext,
+  useState, useLayoutEffect, useCallback, useRef, useContext, useMemo,
 } from 'react';
 import PropTypes from 'prop-types';
 import { useRoute } from '@shopgate/engage/core';
 import { ViewContext } from '@shopgate/engage/components';
-import { useViewScroll } from '@shopgate/engage/core/hooks';
 import { makeStyles } from '@shopgate/engage/styles';
 import connect from './connector';
 import Banner from './Banner';
 import HideOnScrollBanner from './HideOnScrollBanner';
+import getBannersForRoute from './getBannersForRoute';
+import useBannersHidden from './useBannersHidden';
 import { BANNER_POSITION_TOPMOST } from '../../constants';
 import { getBannerBackground, hasPlainBackgroundColor } from './helpers';
 import {
@@ -38,6 +39,13 @@ const useStyles = makeStyles()(theme => ({
       backgroundSize: `100% ${FLOATING_HEADER_SPACE}`,
       backgroundRepeat: 'no-repeat',
     },
+  },
+  // A banner that stays while banners below it hide. It lies over them, so they slide away
+  // behind it, and moves with the same duration as the header.
+  stayingBanner: {
+    position: 'relative',
+    zIndex: 1,
+    transition: `transform var(${HEADER_SHIFT_DURATION_PROP}, 0s) ease`,
   },
 }));
 
@@ -115,34 +123,31 @@ const useHeaderShift = (active, height, hidden) => {
 };
 
 /**
- * Reserves the space of the banners at the top of the scroll container of their own view. When
- * the banners turn inactive, the space goes one frame later and stays when the view unmounts
- * (see style.js).
+ * Reserves the space of the banners at the top of the scroll container of their own view. It
+ * stays when the app bar unmounts its banners because the view is hidden (see style.js).
+ * @param {boolean} enabled Whether these are the topmost banners, the only ones that reserve it.
  * @param {boolean} active Whether the banners of the view hide on scroll.
  * @param {number} height The height the banners free when they hide.
  */
-const useViewReservedSpace = (active, height) => {
+const useViewReservedSpace = (enabled, active, height) => {
   const { contentRef } = useContext(ViewContext);
   const content = contentRef && contentRef.current;
-  const activeRef = useRef(active);
+  const measured = useRef(false);
 
   useLayoutEffect(() => {
-    activeRef.current = active;
-
-    if (!active || !content || content === window) {
-      return undefined;
+    if (!enabled || !content || content === window) {
+      return;
     }
 
-    content.style.setProperty(RESERVED_SPACE_PROP, `${height}px`);
-
-    return () => {
-      requestAnimationFrame(() => {
-        if (!activeRef.current) {
-          content.style.removeProperty(RESERVED_SPACE_PROP);
-        }
-      });
-    };
-  }, [active, content, height]);
+    if (!active) {
+      content.style.removeProperty(RESERVED_SPACE_PROP);
+    } else if (height || measured.current) {
+      measured.current = true;
+      content.style.setProperty(RESERVED_SPACE_PROP, `${height}px`);
+    }
+    // Until the banners are measured, e.g. because the view just came back, it keeps the space
+    // it has, otherwise scroll anchoring (Android) moves the page.
+  }, [active, content, enabled, height]);
 };
 
 /**
@@ -172,9 +177,15 @@ const hasPlainColorBox = (banner) => {
  * Banners component
  * @return {JSX.Element}
  */
-const Banners = ({ banners, position }) => {
+const Banners = ({ config, position }) => {
   const { classes } = useStyles();
-  const { visible = true } = useRoute() || {};
+  // The route the component renders in, not the current route of the router: that one changes
+  // before this view is hidden, and cached views stay mounted behind the current one.
+  const { pattern, params, visible = true } = useRoute() || {};
+  const banners = useMemo(
+    () => getBannersForRoute(config, pattern, params, position),
+    [config, params, pattern, position]
+  );
   const [collapseHeights, setCollapseHeights] = useState({});
   const searchBarHeight = useFloatingSearchBarHeight(!position && visible && banners.length > 0);
 
@@ -191,11 +202,9 @@ const Banners = ({ banners, position }) => {
   const collapseHeight = Object.values(collapseHeights).reduce((sum, height) => sum + height, 0);
 
   const hasHideOnScroll = banners.some(isHideOnScroll);
-  // No `visible` here: the hook pauses while the route is hidden and keeps `scrolled`, so the
-  // header is in place on return.
-  const { scrolled: hidden } = useViewScroll({ enabled: hasHideOnScroll });
+  const hidden = useBannersHidden(hasHideOnScroll, collapseHeight);
   useHeaderShift(hasHideOnScroll && visible, collapseHeight, hidden);
-  useViewReservedSpace(hasHideOnScroll, collapseHeight);
+  useViewReservedSpace(position === BANNER_POSITION_TOPMOST, hasHideOnScroll, collapseHeight);
 
   if (!banners.length) {
     return null;
@@ -233,13 +242,32 @@ const Banners = ({ banners, position }) => {
         const belowStatusBar = reachesStatusBar && index === 0;
 
         if (!isHideOnScroll(banner)) {
+          if (!banners.slice(index + 1).some(isHideOnScroll)) {
+            return (
+              <Banner
+                // eslint-disable-next-line react/no-array-index-key
+                key={index}
+                {...banner}
+                belowStatusBar={belowStatusBar}
+              />
+            );
+          }
+
+          // The header slides up by the height of all hidden banners. This banner takes back the
+          // part of those below it, so it stays visible.
+          const heightBelow = Object.keys(collapseHeights)
+            .filter(key => Number(key) > index)
+            .reduce((sum, key) => sum + collapseHeights[key], 0);
+
           return (
-            <Banner
+            <div
               // eslint-disable-next-line react/no-array-index-key
               key={index}
-              {...banner}
-              belowStatusBar={belowStatusBar}
-            />
+              className={classes.stayingBanner}
+              style={{ transform: hidden ? `translateY(${heightBelow}px)` : 'translateY(0)' }}
+            >
+              <Banner {...banner} belowStatusBar={belowStatusBar} />
+            </div>
           );
         }
 
@@ -260,12 +288,12 @@ const Banners = ({ banners, position }) => {
 };
 
 Banners.propTypes = {
-  banners: PropTypes.arrayOf(PropTypes.shape()),
+  config: PropTypes.arrayOf(PropTypes.shape()),
   position: PropTypes.string,
 };
 
 Banners.defaultProps = {
-  banners: [],
+  config: null,
   position: null,
 };
 
